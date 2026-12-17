@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+{% set icon = {'safe':'✔','suspicious':'!','phishing':'✖'}[s.verdict] %}
+{% set model_says_ok = s.legit_prob >= s.phishing_prob %}
+<div class="wrap-mid">
+<a class="back" href="{{ url_for('dashboard') }}" data-back><span aria-hidden="true">←</span> Back</a>
+<section class="card">
+  <p class="muted" style="margin:0">Result for</p>
+  <p class="urlbox">{{ s.url }}</p>
+
+  <div class="verdict {{ s.verdict }}" role="status">
+    <div class="vhead">
+      <span class="vicon" aria-hidden="true">{{ icon }}</span>
+      <div><div class="vlabel">{{ s.label }}</div>
+      <div class="vsub">{{ {'safe':'No strong warning signs found','suspicious':'Some warning signs found','phishing':'Several warning signs found'}[s.verdict] }}</div></div>
+    </div>
+    <p class="k" style="text-align:center;margin-bottom:10px">What the model alone says</p>
+    <div class="gauge">
+      <div class="donut" style="--legit:{{ s.legit_prob }}%" role="img"
+           aria-label="Model result: {{ s.legit_prob }} percent legitimate, {{ s.phishing_prob }} percent phishing">
+        <div><strong>{{ s.confidence }}%</strong><small>Confidence</small></div>
+      </div>
+      <div class="legend">
+        <div><span class="dot" aria-hidden="true"></span>Legitimate<b>{{ s.legit_prob }}%</b></div>
+        <div><span class="dot bad" aria-hidden="true"></span>Phishing<b>{{ s.phishing_prob }}%</b></div>
+      </div>
+    </div>
+    {% if s.verdict != 'safe' and model_says_ok %}
+    <p class="note"><strong>Why the model and the verdict differ:</strong> the model alone found the link normal, but our extra checks found the warning signs listed below, so we are being careful.</p>
+    {% endif %}
+  </div>
+
+  <h2>Why this result</h2>
+  <ul class="reasons">
+    {% for r in s.reasons %}<li>{{ r.detail }}</li>
+    {% else %}<li class="clean">No warning signs were found in this link.</li>{% endfor %}
+  </ul>
+
+  <h2>What should I do?</h2>
+  <p class="advice">{{ advice }}</p>
+  <p class="hint">This tool can make mistakes. If something feels wrong, trust your caution.</p>
+
+  {% if s.detected_features %}
+  <details class="tech">
+    <summary>Technical details (for the curious)</summary>
+    <div class="feats">
+      {% for k, v in s.detected_features.items() %}
+      <div class="feat"><span>{{ k.replace('_', ' ') }}</span>
+        <span class="fv {{ 'g' if v == 1 else ('y' if v == 0 else 'r') }}">{{ 'OK' if v == 1 else ('Maybe' if v == 0 else 'Warning') }}</span></div>
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('scan') }}">Check another link</a>
+    <a class="btn" href="{{ url_for('pdf', scan_id=s.id) }}">Download PDF report</a>
+    <a class="btn" href="{{ url_for('history') }}">View history</a>
+    {% if not s.reported_wrong %}
+    <form method="post" action="{{ url_for('report', scan_id=s.id) }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">This result looks wrong</button>
+    </form>
+    {% else %}<span class="muted" style="align-self:center">Marked as possibly wrong</span>{% endif %}
+  </div>
+</section>
+</div>
+{% endblock %}

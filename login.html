@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="wrap-narrow">
+<section class="card">
+  <div class="hero"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h1>Welcome back</h1>
+  <p class="muted">Log in to check links and see your history.</p></div>
+  {% if error %}<p class="err" role="alert" style="margin-bottom:6px">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required autofocus
+             {% if error %}aria-invalid="true"{% endif %}>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="pwrow">
+        <input id="password" name="password" type="password" autocomplete="current-password" required
+               {% if error %}aria-invalid="true"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button>
+      </div>
+    </div>
+    <button class="btn primary block" type="submit">Log in</button>
+  </form>
+  <p class="center muted" style="margin-top:18px">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</section>
+</div>
+{% endblock %}

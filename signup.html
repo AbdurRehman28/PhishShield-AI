@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="wrap-narrow">
+<section class="card">
+  <div class="hero"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h1>Create your account</h1>
+  <p class="muted">Your scans and history are saved to your account only.</p></div>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" name="name" value="{{ form.name }}" autocomplete="name" required
+             {% if errors.name %}aria-invalid="true" aria-describedby="e-name"{% endif %}>
+      {% if errors.name %}<p class="err" id="e-name">{{ errors.name }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required
+             {% if errors.email %}aria-invalid="true" aria-describedby="e-email"{% endif %}>
+      {% if errors.email %}<p class="err" id="e-email">{{ errors.email }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="password">Password <span class="hint">(at least 8 characters)</span></label>
+      <div class="pwrow">
+        <input id="password" name="password" type="password" autocomplete="new-password" required data-strength="pw-meter"
+               {% if errors.password %}aria-invalid="true" aria-describedby="e-pw pw-text"{% else %}aria-describedby="pw-text"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button>
+      </div>
+      <div class="meter" id="pw-meter" data-s="0" aria-hidden="true"><i></i></div>
+      <p class="hint" id="pw-text" aria-live="polite">Use a mix of letters, numbers and symbols.</p>
+      {% if errors.password %}<p class="err" id="e-pw">{{ errors.password }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required
+             {% if errors.confirm %}aria-invalid="true" aria-describedby="e-conf"{% endif %}>
+      {% if errors.confirm %}<p class="err" id="e-conf">{{ errors.confirm }}</p>{% endif %}
+    </div>
+    <button class="btn primary block" type="submit">Sign up</button>
+  </form>
+  <p class="center muted" style="margin-top:18px">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+</div>
+{% endblock %}

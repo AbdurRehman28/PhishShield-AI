@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PhishShield AI{% endblock %} | PhishShield AI</title>
+<meta name="color-scheme" content="dark light">
+<script>try{var t=localStorage.getItem('ps-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="{{ url_for('index') }}"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><span>Phish<b>Shield</b> AI</span></a>
+    <nav aria-label="Main navigation">
+      {% if current_name %}
+      <a class="link" href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a class="link" href="{{ url_for('scan') }}" {% if request.endpoint in ('scan','scan_message','result','message_result') %}aria-current="page"{% endif %}>Check</a>
+      <a class="link" href="{{ url_for('history') }}" {% if request.endpoint == 'history' %}aria-current="page"{% endif %}>History</a>
+      <a class="link" href="{{ url_for('account') }}" {% if request.endpoint == 'account' %}aria-current="page"{% endif %}>Account</a>
+      <form method="post" action="{{ url_for('logout') }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="linkbtn" type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a class="link" href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+      <a class="link" href="{{ url_for('signup') }}" {% if request.endpoint == 'signup' %}aria-current="page"{% endif %}>Sign up</a>
+      {% endif %}
+      <button class="theme" id="theme-btn" type="button" aria-label="Switch between dark and light theme">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}<div class="toasts">
+    {% for cat, m in msgs %}
+    <div class="flash {{ cat }}" role="status"><span class="ic" aria-hidden="true">{{ '✔' if cat == 'success' else 'ℹ' }}</span><span>{{ m }}</span>
+      <button class="x" type="button" aria-label="Dismiss message">✕</button></div>
+    {% endfor %}
+  </div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>PhishShield AI · HCI Lab Project</footer>
+
+<dialog id="confirm-dlg" class="confirm" aria-labelledby="confirm-title">
+  <div class="dh"><h3 id="confirm-title">Please confirm</h3></div>
+  <div class="db"><p id="confirm-msg"></p></div>
+  <div class="df">
+    <button class="btn" type="button" id="confirm-no">Cancel</button>
+    <button class="btn danger" type="button" id="confirm-yes">Delete</button>
+  </div>
+</dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+{% set names = {'safe':'Safe','suspicious':'Suspicious','phishing':'Phishing'} %}
+{% set icons = {'safe':'✔','suspicious':'!','phishing':'✖'} %}
+<section class="card">
+  <a class="back" href="{{ url_for('dashboard') }}" data-back><span aria-hidden="true">←</span> Back</a>
+<div class="pagehead">
+    <div><h1>Your scan history</h1><p class="muted" style="margin:6px 0 0">Search, filter and review the links you checked. Only you can see these.</p></div>
+    <a class="btn primary" href="{{ url_for('scan') }}">Check a link</a>
+  </div>
+
+  {% if total %}
+  <form method="get" class="filters" role="search" aria-label="Filter scans" id="filters">
+    <div class="search"><label for="q">Search by link</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="e.g. paypal"></div>
+    <div><label for="filter">Result</label>
+      <select id="filter" name="filter">
+        {% for v, t in [('all','All results'),('safe','Safe'),('suspicious','Suspicious'),('phishing','Phishing')] %}
+        <option value="{{ v }}" {% if flt == v %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select></div>
+    <div><label for="sort">Order</label>
+      <select id="sort" name="sort">
+        <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Newest first</option>
+        <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Oldest first</option>
+      </select></div>
+    <button class="btn" type="submit">Apply</button>
+  </form>
+  <p class="count" role="status">Showing {{ rows|length }} of {{ total }} scan{{ '' if total == 1 else 's' }}.
+    {% if q or flt != 'all' %}<a href="{{ url_for('history') }}">Clear filters</a>{% endif %}</p>
+
+  {% if rows %}
+  <div class="tablewrap">
+  <table>
+    <caption class="sr">Links you checked</caption>
+    <thead><tr><th scope="col">Link</th><th scope="col">Result</th><th scope="col">Model risk</th><th scope="col">Date</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td class="urlcell" data-label="Link" title="{{ r.url }}">{{ r.url }}{% if r.reported_wrong %}<span class="flag" title="You marked this result as possibly wrong">⚑ reported</span>{% endif %}</td>
+      <td data-label="Result"><span class="badge {{ r.verdict }}"><span aria-hidden="true">{{ icons[r.verdict] }}</span>{{ names[r.verdict] }}</span></td>
+      <td data-label="Model risk"><strong>{{ r.risk_score }}%</strong></td>
+      <td data-label="Date"><time data-utc="{{ r.created_iso }}">{{ r.scanned_at }}</time></td>
+      <td class="act"><div class="rowact">
+        <button class="btn sm" type="button" data-details='{{ r|tojson }}'>Details</button>
+        <a class="btn sm" href="{{ url_for('pdf', scan_id=r.id) }}">PDF</a>
+        <form method="post" action="{{ url_for('delete_scan', scan_id=r.id) }}" class="inline"
+              data-confirm="Delete this scan of {{ r.url[:60] }}? This cannot be undone.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn sm danger" type="submit">Delete</button>
+        </form></div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('clear_history') }}" data-confirm="Delete ALL {{ total }} of your scans? This cannot be undone." data-yes="Delete all">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn danger" type="submit">Clear all history</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="empty"><div class="big" aria-hidden="true">🔍</div><h2>No scans match</h2><p class="muted">Try a different word or choose “All results”.</p>
+    <a class="btn" href="{{ url_for('history') }}">Clear filters</a></div>
+  {% endif %}
+
+  {% else %}
+  <div class="empty"><div class="big" aria-hidden="true">🛡️</div><h2>No scans yet</h2>
+    <p class="muted">Links you check will appear here.</p>
+    <a class="btn primary" href="{{ url_for('scan') }}">Check your first link</a></div>
+  {% endif %}
+</section>
+
+<dialog id="detail-dlg" aria-labelledby="detail-title">
+  <div class="dh"><h3 id="detail-title">Scan details</h3><button type="button" id="detail-x" aria-label="Close details">✕</button></div>
+  <div class="db" id="detail-body"></div>
+  <div class="df"><a class="btn primary" id="detail-pdf" href="#">Download PDF report</a><a class="btn" id="detail-open" href="#">Open full result</a><button class="btn" type="button" id="detail-close">Close</button></div>
+</dialog>
+{% endblock %}

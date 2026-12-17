@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Message check{% endblock %}
+{% block content %}
+{% set icons = {'safe':'✔','suspicious':'!','phishing':'✖'} %}
+{% set names = {'safe':'Safe','suspicious':'Suspicious','phishing':'Phishing'} %}
+<div class="wrap-mid">
+<a class="back" href="{{ url_for('dashboard') }}" data-back><span aria-hidden="true">←</span> Back</a>
+<section class="card">
+  <h1>Message check</h1>
+  <p class="muted">We found {{ scans|length }} link{{ '' if scans|length == 1 else 's' }} in your message.</p>
+  <div class="verdict {{ worst }}" role="status">
+    <div class="vhead">
+      <span class="vicon" aria-hidden="true">{{ icons[worst] }}</span>
+      <div>
+        <div class="vlabel">{% if worst == 'safe' %}All links look safe{% else %}{{ bad }} of {{ scans|length }} link{{ '' if scans|length == 1 else 's' }} need{{ 's' if bad == 1 }} care{% endif %}</div>
+        <div class="vsub">{% if worst == 'safe' %}No strong warning signs found. Still be careful with passwords.{% else %}Do not open the links marked Suspicious or Phishing.{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Each link</h2>
+  <ul class="linklist">
+    {% for s in scans %}
+    <li class="linkcard {{ s.verdict }}">
+      <div class="top"><span class="badge {{ s.verdict }}"><span aria-hidden="true">{{ icons[s.verdict] }}</span>{{ names[s.verdict] }}</span>
+        <span class="muted">Model risk {{ s.risk_score }}%</span></div>
+      <p class="urlbox" style="margin:8px 0">{{ s.url }}</p>
+      <p style="margin:0 0 10px">{% if s.reasons %}{{ s.reasons[0].detail }}{% if s.reasons|length > 1 %} <span class="muted">(+{{ s.reasons|length - 1 }} more)</span>{% endif %}{% else %}No warning signs were found.{% endif %}</p>
+      <a class="btn sm" href="{{ url_for('result', scan_id=s.id) }}">See full result</a>
+      <a class="btn sm" href="{{ url_for('pdf', scan_id=s.id) }}">PDF</a>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('scan') }}">Check another</a>
+    <a class="btn" href="{{ url_for('history') }}">View history</a>
+  </div>
+</section>
+</div>
+{% endblock %}

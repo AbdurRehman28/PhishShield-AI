@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% set icons = {'safe':'✔','suspicious':'!','phishing':'✖'} %}
+{% set names = {'safe':'Safe','suspicious':'Suspicious','phishing':'Phishing'} %}
+<section class="card">
+  <div class="pagehead">
+    <div><h1>Hi, {{ current_name }}</h1>
+    <p class="muted" style="margin:6px 0 0">A summary of the links you checked. Only you can see this.</p></div>
+  </div>
+
+  <a class="cta" href="{{ url_for('scan') }}">
+    <span class="cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+    <span class="cta-tx"><strong>Check a link or message</strong><small>Paste a link, or a whole email or SMS, and find out if it is safe.</small></span>
+    <span class="cta-go" aria-hidden="true">→</span>
+  </a>
+
+  <div class="stats4">
+    <a class="stat" href="{{ url_for('history') }}"><span class="k">Total scans</span><strong>{{ total }}</strong><small>View all</small></a>
+    {% for v in ['safe','suspicious','phishing'] %}
+    <a class="stat {{ v }}" href="{{ url_for('history', filter=v) }}"><span class="k"><span aria-hidden="true">{{ icons[v] }}</span> {{ names[v] }}</span><strong>{{ counts[v] }}</strong><small>{{ pct[v] }}% of scans</small></a>
+    {% endfor %}
+  </div>
+
+  {% if total %}
+  <div class="dash2">
+    <section class="panel" aria-labelledby="h-mix">
+      <h2 id="h-mix">Result mix</h2>
+      <div class="mix">
+        <div class="donut mixdonut" style="--a:{{ pct.safe }}%; --b:{{ pct.safe + pct.suspicious }}%" role="img"
+             aria-label="{{ counts.safe }} safe, {{ counts.suspicious }} suspicious, {{ counts.phishing }} phishing out of {{ total }} scans">
+          <div><strong>{{ total }}</strong><small>scans</small></div>
+        </div>
+        <ul class="legend">
+          <li><span class="dot" aria-hidden="true"></span>Safe<b>{{ counts.safe }}</b></li>
+          <li><span class="dot warn" aria-hidden="true"></span>Suspicious<b>{{ counts.suspicious }}</b></li>
+          <li><span class="dot bad" aria-hidden="true"></span>Phishing<b>{{ counts.phishing }}</b></li>
+        </ul>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="h-week">
+      <h2 id="h-week">Last 7 days</h2>
+      <p class="muted" style="margin:0 0 6px">{{ week_total }} scan{{ '' if week_total == 1 else 's' }} this week (UTC dates)</p>
+      <div class="bars" role="img" aria-label="Scans per day: {% for d in days %}{{ d.label }} {{ d.n }}{{ ', ' if not loop.last }}{% endfor %}">
+        {% for d in days %}
+        <div class="bar" title="{{ d.full }}: {{ d.n }}"><span class="n">{{ d.n }}</span>
+          <div class="track"><i style="height:{{ d.pct }}%"></i></div><span class="l">{{ d.label }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-recent">
+    <div class="pagehead" style="margin:0 0 8px"><h2 id="h-recent" style="margin:0">Recent scans</h2><a href="{{ url_for('history') }}">See all</a></div>
+    <ul class="recent">
+      {% for r in recent %}
+      <li><span class="badge {{ r.verdict }}"><span aria-hidden="true">{{ icons[r.verdict] }}</span>{{ names[r.verdict] }}</span>
+        <a class="u" href="{{ url_for('result', scan_id=r.id) }}">{{ r.url }}</a>
+        <time class="muted" data-utc="{{ r.created_iso }}">{{ r.scanned_at }}</time></li>
+      {% endfor %}
+    </ul>
+    {% if reported %}<p class="hint">You marked {{ reported }} result{{ '' if reported == 1 else 's' }} as possibly wrong.</p>{% endif %}
+  </section>
+  {% else %}
+  <div class="empty"><div class="big" aria-hidden="true">🛡️</div><h2>Nothing here yet</h2>
+    <p class="muted">Check your first link, or paste a message, and your summary will appear here.</p>
+    <a class="btn primary" href="{{ url_for('scan') }}">Check your first link</a></div>
+  {% endif %}
+
+  <p class="tip"><b>Safety tip:</b> {{ tip }}</p>
+</section>
+{% endblock %}

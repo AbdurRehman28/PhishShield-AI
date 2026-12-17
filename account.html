@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="wrap-mid">
+<a class="back" href="{{ url_for('dashboard') }}" data-back><span aria-hidden="true">←</span> Back</a>
+<h1 style="margin-bottom:18px">Your account</h1>
+
+<section class="card sect" aria-labelledby="h-prof">
+  <h2 id="h-prof" style="margin-top:0">Profile</h2>
+  <dl class="kv">
+    <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+    <div><dt>Scans saved</dt><dd>{{ total }}</dd></div>
+    <div><dt>Member since</dt><dd><time data-utc="{{ user.created_at.replace(' ', 'T') }}Z">{{ user.created_at[:10] }}</time></dd></div>
+  </dl>
+</section>
+
+<section class="card sect" aria-labelledby="h-pw">
+  <h2 id="h-pw" style="margin-top:0">Change password</h2>
+  <form method="post" action="{{ url_for('change_password') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="current">Current password</label>
+      <div class="pwrow"><input id="current" name="current" type="password" autocomplete="current-password" required
+        {% if errors.current %}aria-invalid="true" aria-describedby="e-current"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button></div>
+      {% if errors.current %}<p class="err" id="e-current">{{ errors.current }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="new">New password (at least 8 characters)</label>
+      <div class="pwrow"><input id="new" name="new" type="password" autocomplete="new-password" required
+        {% if errors.new %}aria-invalid="true" aria-describedby="e-new"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button></div>
+      {% if errors.new %}<p class="err" id="e-new">{{ errors.new }}</p>{% endif %}
+    </div>
+    <div class="field">
+      <label for="confirm">Confirm new password</label>
+      <div class="pwrow"><input id="confirm" name="confirm" type="password" autocomplete="new-password" required
+        {% if errors.confirm %}aria-invalid="true" aria-describedby="e-confirm"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button></div>
+      {% if errors.confirm %}<p class="err" id="e-confirm">{{ errors.confirm }}</p>{% endif %}
+    </div>
+    <button class="btn primary" type="submit">Change password</button>
+  </form>
+</section>
+
+<section class="card sect" aria-labelledby="h-data">
+  <h2 id="h-data" style="margin-top:0">Your data</h2>
+  <p class="muted">Download all your scans as a spreadsheet file (CSV). It opens in Excel or Google Sheets.</p>
+  <a class="btn" href="{{ url_for('export_csv') }}">Download history (CSV)</a>
+</section>
+
+<section class="card sect danger-zone" aria-labelledby="h-del">
+  <h2 id="h-del" style="margin-top:0">Delete account</h2>
+  <p class="muted">This permanently deletes your account and all {{ total }} saved scan{{ '' if total == 1 else 's' }}. It cannot be undone.</p>
+  <form method="post" action="{{ url_for('delete_account') }}" novalidate
+        data-confirm="Delete your account and all {{ total }} saved scans for good? This cannot be undone." data-yes="Delete account">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="dpw">Type your password to confirm</label>
+      <div class="pwrow"><input id="dpw" name="password" type="password" autocomplete="current-password" required
+        {% if errors.delete %}aria-invalid="true" aria-describedby="e-del"{% endif %}>
+        <button type="button" class="btn sm" data-toggle="password" aria-label="Show password">Show</button></div>
+      {% if errors.delete %}<p class="err" id="e-del" role="alert">{{ errors.delete }}</p>{% endif %}
+    </div>
+    <button class="btn danger" type="submit">Delete my account</button>
+  </form>
+</section>
+</div>
+{% endblock %}

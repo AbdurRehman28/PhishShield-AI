@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Check a link{% endblock %}
+{% block content %}
+<div class="wrap-mid">
+<a class="back" href="{{ url_for('dashboard') }}" data-back><span aria-hidden="true">←</span> Back</a>
+<section class="card" data-tabs data-active="{{ tab }}">
+  <div class="hero"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><h1>Is this link safe?</h1>
+  <p class="muted">Check one link, or paste a whole message and we will find the links in it.</p>
+  <span class="tagline">Machine learning + rule-based checks</span></div>
+
+  <div class="tabs" role="tablist" aria-label="What do you want to check?">
+    <button type="button" role="tab" id="tab-link" aria-controls="panel-link" aria-selected="true">One link</button>
+    <button type="button" role="tab" id="tab-message" aria-controls="panel-message" aria-selected="false" tabindex="-1">Paste a message</button>
+  </div>
+
+  <div role="tabpanel" id="panel-link" aria-labelledby="tab-link" class="panel-tab">
+  <form method="post" action="{{ url_for('scan') }}" id="scan-form" data-loading="loading" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="url">Link to check</label>
+    <div class="scanrow">
+      <input id="url" name="url" value="{{ value }}" placeholder="example.com/login" inputmode="url" autocomplete="off"
+             {% if error %}aria-invalid="true" aria-describedby="e-url"{% else %}aria-describedby="h-url"{% endif %}>
+      <button class="btn primary" type="submit" data-busy="Checking…">Check link</button>
+    </div>
+    {% if error %}<p class="err" id="e-url" role="alert">{{ error }}</p>
+    {% else %}<p class="hint" id="h-url">You are never taken to the site. We study the link and briefly check how the site responds.</p>{% endif %}
+    <div class="chips" aria-label="Example links">
+      <span>Try an example:</span>
+      <button type="button" class="chip" data-example="wikipedia.org">wikipedia.org</button>
+      <button type="button" class="chip" data-example="bit.ly/3xAmple">short link</button>
+      <button type="button" class="chip" data-example="https-paypal-secure-login.com.br/verify">fake login</button>
+      <button type="button" class="chip" data-clear="#url">Clear</button>
+    </div>
+    <div class="loading" id="loading" role="status" aria-live="polite">
+      <span class="spin" aria-hidden="true"></span>
+      <div><strong>Checking this link…</strong><small>Reading the address, running the model and looking for look-alike names. This can take a few seconds.</small></div>
+    </div>
+  </form>
+  </div>
+
+  <div role="tabpanel" id="panel-message" aria-labelledby="tab-message" class="panel-tab">
+  <form method="post" action="{{ url_for('scan_message') }}" id="msg-form" data-loading="loading-msg" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="message">Message you received</label>
+    <textarea id="message" name="message" rows="6" maxlength="5000" placeholder="Paste the email, SMS or chat message here…"
+              {% if msg_error %}aria-invalid="true" aria-describedby="e-msg"{% else %}aria-describedby="h-msg"{% endif %}>{{ msg_value }}</textarea>
+    {% if msg_error %}<p class="err" id="e-msg" role="alert">{{ msg_error }}</p>
+    {% else %}<p class="hint" id="h-msg">We find the links inside it and check up to 5 at once. Your message text is not saved, only the links.</p>{% endif %}
+    <div class="actions" style="margin-top:14px">
+      <button class="btn primary" type="submit" data-busy="Checking…">Find and check links</button>
+      <button type="button" class="chip" data-example-msg="Dear customer, your account will be blocked today. Verify now at https-paypal-secure-login.com.br/verify. For help visit wikipedia.org">Try an example message</button>
+      <button type="button" class="chip" data-clear="#message">Clear</button>
+    </div>
+    <div class="loading" id="loading-msg" role="status" aria-live="polite">
+      <span class="spin" aria-hidden="true"></span>
+      <div><strong>Finding and checking the links…</strong><small>Checking all links at the same time. This can take up to 10 seconds.</small></div>
+    </div>
+  </form>
+  </div>
+
+  <div class="trio">
+    <div><b>1. Paste</b>Copy the link or the whole message. Do not open the links.</div>
+    <div><b>2. Check</b>We look for warning signs in each address.</div>
+    <div><b>3. Decide</b>You get a verdict, reasons and advice.</div>
+  </div>
+</section>
+</div>
+{% endblock %}
