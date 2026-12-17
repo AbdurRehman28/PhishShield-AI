@@ -1,0 +1,7 @@
+Flask>=3.0
+pandas
+joblib
+requests
+beautifulsoup4
+scikit-learn
+reportlab
